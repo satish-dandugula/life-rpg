@@ -2,11 +2,12 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from datetime import datetime, timezone
 from app.core.config import settings
+from app.api.v1.router import api_router
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
     description="Life RPG API - Turn everyday real-world habits and productivity into an engaging fantasy RPG progression system.",
-    version="0.1.0",
+    version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
     openapi_url=f"{settings.API_V1_STR}/openapi.json",
@@ -22,13 +23,16 @@ if settings.BACKEND_CORS_ORIGINS:
         allow_headers=["*"],
     )
 
+# Include v1 API routes
+app.include_router(api_router, prefix=settings.API_V1_STR)
+
 
 @app.get("/", tags=["Root"])
 def root():
     return {
         "message": "Welcome to Life RPG - The Productivity Role-Playing Game",
         "status": "online",
-        "version": "0.1.0",
+        "version": "1.0.0",
         "documentation": "/docs",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
@@ -41,24 +45,6 @@ def health_check():
         "service": settings.PROJECT_NAME,
         "environment": settings.ENVIRONMENT,
         "timestamp": datetime.now(timezone.utc).isoformat(),
-    }
-
-
-@app.get(f"{settings.API_V1_STR}/status", tags=["Status"])
-def api_v1_status():
-    return {
-        "api_version": "v1",
-        "status": "operational",
-        "modules": [
-            "auth",
-            "character",
-            "quests",
-            "streaks",
-            "economy",
-            "shop",
-            "inventory",
-            "history",
-        ],
     }
 
 
