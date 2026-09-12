@@ -1,5 +1,6 @@
 from typing import List, Union
-from pydantic import AnyHttpUrl, field_validator
+import os
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,10 +12,13 @@ class Settings(BaseSettings):
     # Database
     DATABASE_URL: str = "postgresql+psycopg://postgres:postgres@localhost:5432/life_rpg"
 
-    # Security
-    SECRET_KEY: str = "super_secret_dev_key_must_be_changed_in_production"
+    # Security & JWT
+    SECRET_KEY: str = "super_secret_cryptographic_key_replace_in_production"
+    JWT_SECRET: str = ""
     ALGORITHM: str = "HS256"
+    JWT_ALGORITHM: str = ""
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 1 day
+    JWT_EXPIRE_MINUTES: int = 0
 
     # CORS
     BACKEND_CORS_ORIGINS: Union[List[str], str] = [
@@ -22,6 +26,7 @@ class Settings(BaseSettings):
         "http://127.0.0.1:5173",
         "http://localhost:3000",
     ]
+    CORS_ORIGINS: Union[List[str], str] = ""
 
     @field_validator("BACKEND_CORS_ORIGINS", mode="before")
     @classmethod
@@ -35,9 +40,24 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
-        case_sensitive=True,
+        case_sensitive=False,
         extra="ignore"
     )
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        # Harmonize environment variable aliases if provided
+        if self.JWT_SECRET:
+            self.SECRET_KEY = self.JWT_SECRET
+        if self.JWT_ALGORITHM:
+            self.ALGORITHM = self.JWT_ALGORITHM
+        if self.JWT_EXPIRE_MINUTES > 0:
+            self.ACCESS_TOKEN_EXPIRE_MINUTES = self.JWT_EXPIRE_MINUTES
+        if self.CORS_ORIGINS:
+            if isinstance(self.CORS_ORIGINS, str) and not self.CORS_ORIGINS.startswith("["):
+                self.BACKEND_CORS_ORIGINS = [i.strip() for i in self.CORS_ORIGINS.split(",") if i.strip()]
+            elif isinstance(self.CORS_ORIGINS, list):
+                self.BACKEND_CORS_ORIGINS = self.CORS_ORIGINS
 
 
 settings = Settings()
