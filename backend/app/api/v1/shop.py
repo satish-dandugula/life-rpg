@@ -24,6 +24,7 @@ def list_shop_items(
 
 
 @router.post("/items/{id}/purchase", response_model=PurchaseResponse)
+@router.post("/purchase/{id}", response_model=PurchaseResponse)
 def purchase_item_by_path(
     id: int,
     current_user: User = Depends(get_current_user),
