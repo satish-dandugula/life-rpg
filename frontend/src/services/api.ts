@@ -2,8 +2,16 @@ const getApiBaseUrl = () => {
   if (import.meta.env.VITE_API_BASE_URL) {
     return import.meta.env.VITE_API_BASE_URL;
   }
-  const hostname = typeof window !== 'undefined' && window.location.hostname ? window.location.hostname : 'localhost';
-  return `http://${hostname}:8000/api/v1`;
+  if (typeof window !== 'undefined') {
+    // If running in local Vite development server, target local backend on port 8000
+    if (window.location.port === '5173') {
+      const hostname = window.location.hostname || 'localhost';
+      return `http://${hostname}:8000/api/v1`;
+    }
+    // In production (e.g. Vercel deployment), use same-origin relative path
+    return '/api/v1';
+  }
+  return 'http://localhost:8000/api/v1';
 };
 
 const API_BASE_URL = getApiBaseUrl();
