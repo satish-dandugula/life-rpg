@@ -185,6 +185,36 @@ All protected endpoints require `Authorization: Bearer <JWT_TOKEN>`.
 - `POST /api/v1/inventory/equip/{item_id}` — Toggle equipment status for cosmetic items.
 - `GET /api/v1/history` — Audit trail of completed quests and gold transactions.
 
+### Administrator Console (`/api/v1/admin`)
+All admin endpoints strictly require Bearer JWT from an active account with `role == "admin"` (403 Forbidden for normal users).
+- `POST /login` — Authenticate an administrator account; normal user credentials receive 403 Forbidden.
+- `GET /me` — Retrieve active administrator session details.
+- `GET /dashboard/stats` — Real-time telemetry: Total Users, DAU (24h), WAU (7d), MAU (30d), Quests Created, Quests Completed.
+- `GET /users` — Paginated user directory with search by username/email, status filter (`all`, `active`, `inactive`), and completion counts.
+- `PATCH /users/{id}/status` — Activate or deactivate an account (includes safeguard preventing self-deactivation).
+
+---
+
+## 🛡️ Administrator Provisioning & Console Access
+
+- **Admin Login URL**: `/admin/login`
+- **Admin Dashboard URL**: `/admin/dashboard`
+
+### Provisioning the First Administrator
+Administrator credentials are never hardcoded. Create or elevate an administrator using the secure backend CLI tool:
+```bash
+cd backend
+
+# Interactive creation:
+python -m app.scripts.create_admin
+
+# Direct CLI creation:
+python -m app.scripts.create_admin --username high_arbiter --email admin@liferpg.com --password YourSecurePassword123!
+
+# Or elevate an existing registered user:
+python -m app.scripts.create_admin --promote <username_or_email>
+```
+
 ---
 
 ## 🧪 Automated Testing Suite
@@ -200,7 +230,8 @@ npm run typecheck
 npm run build
 ```
 
-**Backend Test Results**: 16/16 Passed
+**Backend Test Results**: 21/21 Passed
+- `test_admin.py`: Dedicated admin login, 403 rejection for normal users, unauthenticated 401 guard, telemetry stats, user management pagination/search/status, and self-deactivation safeguards.
 - `test_auth.py`: Registration, starter character auto-creation, duplicate prevention, JWT login.
 - `test_quests_and_progression.py`: CRUD lifecycle, reward distribution, attribute increments, single-completion guard.
 - `test_level_up_and_multi_level_progression`: Quadratic formula verification, multi-level ascension.

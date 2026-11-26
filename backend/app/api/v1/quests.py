@@ -1,7 +1,7 @@
 from typing import List, Optional, Any
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
-from app.api.deps import get_db, get_current_user
+from app.api.deps import get_db, get_current_user, record_user_activity
 from app.models.user import User
 from app.models.quest import Quest
 from app.schemas.quest import (
@@ -77,6 +77,7 @@ def create_quest(
     db.add(quest)
     db.commit()
     db.refresh(quest)
+    record_user_activity(current_user, db)
     return _format_quest_response(quest)
 
 
@@ -170,6 +171,7 @@ def complete_quest_endpoint(
     - Returns comprehensive updated game state
     """
     result = complete_quest(db=db, user_id=current_user.id, quest_id=id)
+    record_user_activity(current_user, db)
 
     formatted_quest = _format_quest_response(result["quest"])
     character = result["character"]

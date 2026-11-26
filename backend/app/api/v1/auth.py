@@ -1,4 +1,5 @@
 from typing import Any
+from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
@@ -30,10 +31,14 @@ def register(user_in: UserRegister, db: Session = Depends(get_db)) -> Any:
             detail="This hero username is already claimed. Choose another name."
         )
 
+    now = datetime.now(timezone.utc)
     user = User(
         username=user_in.username,
         email=user_in.email.lower(),
         password_hash=get_password_hash(user_in.password),
+        role="user",
+        is_active=True,
+        last_active_at=now,
     )
     db.add(user)
     db.flush()
@@ -100,6 +105,17 @@ def login(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Account has been deactivated. Please contact an administrator.",
+        )
+
+    # Record authenticated activity
+    user.last_active_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(user)
+
     access_token = create_access_token(subject=user.id)
 
     return {
@@ -130,6 +146,16 @@ def login_oauth(
             detail="Incorrect username/email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
+
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Account has been deactivated. Please contact an administrator.",
+        )
+
+    user.last_active_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(user)
 
     access_token = create_access_token(subject=user.id)
 
@@ -175,6 +201,9 @@ def get_current_user_profile(
             "id": current_user.id,
             "username": current_user.username,
             "email": current_user.email,
+            "role": current_user.role,
+            "is_active": current_user.is_active,
+            "last_active_at": current_user.last_active_at,
             "created_at": current_user.created_at,
         },
         "character": char_dict,

@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User, Character } from '../types';
-import { authApi } from '../services/rpgServices';
+import { authApi, adminApi } from '../services/rpgServices';
 import { getToken, setToken, clearToken } from '../services/api';
 
 interface AuthContextType {
@@ -11,6 +11,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (username_or_email: string, password: string) => Promise<void>;
+  adminLogin: (email_or_username: string, password: string) => Promise<User>;
   register: (username: string, email: string, password: string, character_name?: string) => Promise<void>;
   logout: () => void;
   refreshUser: () => Promise<void>;
@@ -70,6 +71,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const adminLogin = async (email_or_username: string, password: string) => {
+    setIsLoading(true);
+    try {
+      const data = await adminApi.login({ email_or_username, password });
+      setToken(data.access_token);
+      setTokenState(data.access_token);
+      setUser(data.user);
+      await refreshUser();
+      return data.user;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const register = async (username: string, email: string, password: string, character_name?: string) => {
     setIsLoading(true);
     try {
@@ -101,6 +116,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isAuthenticated: !!token && !!user,
         isLoading,
         login,
+        adminLogin,
         register,
         logout,
         refreshUser,

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Shield, User, Lock, ArrowRight } from 'lucide-react';
+import { Shield, User, Lock, ArrowRight, ShieldAlert } from 'lucide-react';
 
 export const LoginPage: React.FC = () => {
   const [usernameOrEmail, setUsernameOrEmail] = useState('');
@@ -112,13 +112,23 @@ export const LoginPage: React.FC = () => {
             </button>
           </form>
 
-          <div className="mt-6 pt-4 border-t border-slate-800 text-center">
+          <div className="mt-6 pt-4 border-t border-slate-800 text-center space-y-3">
             <p className="text-xs text-slate-400">
               New to the realm?{' '}
               <Link to="/register" className="text-amber-400 hover:text-amber-300 font-semibold underline">
                 Forge your hero here
               </Link>
             </p>
+
+            <div className="pt-2">
+              <Link
+                to="/admin/login"
+                className="inline-flex items-center gap-1.5 text-[11px] text-slate-500 hover:text-amber-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded px-2 py-1 tracking-wide"
+              >
+                <ShieldAlert className="w-3.5 h-3.5 text-amber-500/80" />
+                <span>Administrator Login</span>
+              </Link>
+            </div>
           </div>
         </div>
       </div>

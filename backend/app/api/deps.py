@@ -1,4 +1,5 @@
 from typing import Generator
+from datetime import datetime, timezone
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
@@ -18,7 +19,7 @@ def get_current_user(
 ) -> User:
     """
     Authenticate and extract the current user from the Bearer JWT token.
-    Enforces strict identity resolution for protected endpoints.
+    Enforces strict identity resolution and account status checks for protected endpoints.
     """
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -43,4 +44,41 @@ def get_current_user(
     if user is None:
         raise credentials_exception
 
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Account has been deactivated. Please contact an administrator.",
+        )
+
     return user
+
+
+def get_current_admin_user(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    """
+    Authorize current user as an active system administrator.
+    Rejects normal users with 403 Forbidden.
+    """
+    if not current_user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Account has been deactivated. Please contact an administrator.",
+        )
+
+    if current_user.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Administrator privileges required.",
+        )
+
+    return current_user
+
+
+def record_user_activity(user: User, db: Session) -> None:
+    """
+    Record verified meaningful user activity timestamp in UTC.
+    """
+    user.last_active_at = datetime.now(timezone.utc)
+    db.add(user)
+    db.commit()

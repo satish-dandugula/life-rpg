@@ -1,7 +1,7 @@
 from typing import List, Any
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
-from app.api.deps import get_db, get_current_user
+from app.api.deps import get_db, get_current_user, record_user_activity
 from app.models.user import User
 from app.models.item import Item
 from app.schemas.shop import ItemResponse, PurchaseRequest, PurchaseResponse
@@ -39,6 +39,7 @@ def purchase_item_by_path(
         user_id=current_user.id,
         item_id=id
     )
+    record_user_activity(current_user, db)
 
     return {
         "message": f"Successfully purchased {item.name}! Your inventory has been updated.",

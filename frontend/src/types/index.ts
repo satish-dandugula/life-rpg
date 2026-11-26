@@ -2,6 +2,9 @@ export interface User {
   id: number;
   username: string;
   email: string;
+  role?: string;
+  is_active?: boolean;
+  last_active_at?: string | null;
   created_at: string;
 }
 
@@ -94,4 +97,32 @@ export interface HistoryItem {
   gold_awarded: number;
   attribute_awarded: string;
   streak_value: number;
+}
+
+export interface AdminDashboardStats {
+  total_registered_users: number;
+  daily_active_users: number;
+  weekly_active_users: number;
+  monthly_active_users: number;
+  total_quests_created: number;
+  total_quests_completed: number;
+}
+
+export interface AdminUserListItem {
+  id: number;
+  username: string;
+  email: string;
+  role: string;
+  is_active: boolean;
+  created_at: string;
+  last_active_at: string | null;
+  completed_quests_count: number;
+}
+
+export interface AdminUserListResponse {
+  items: AdminUserListItem[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
 }

@@ -95,3 +95,34 @@ export const inventoryApi = {
 export const historyApi = {
   getHistory: () => apiFetch<HistoryItem[]>('/history'),
 };
+
+// Administrator API
+export const adminApi = {
+  login: (data: { email_or_username: string; password: string }) =>
+    apiFetch<{ access_token: string; token_type: string; user: User }>('/admin/login', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  getMe: () =>
+    apiFetch<User>('/admin/me'),
+
+  getStats: () =>
+    apiFetch<import('../types').AdminDashboardStats>('/admin/dashboard/stats'),
+
+  getUsers: (params?: { search?: string; status?: string; page?: number; page_size?: number }) => {
+    const q = new URLSearchParams();
+    if (params?.search) q.append('search', params.search);
+    if (params?.status && params.status !== 'all') q.append('status', params.status);
+    if (params?.page) q.append('page', String(params.page));
+    if (params?.page_size) q.append('page_size', String(params.page_size));
+    const qs = q.toString() ? `?${q.toString()}` : '';
+    return apiFetch<import('../types').AdminUserListResponse>(`/admin/users${qs}`);
+  },
+
+  updateUserStatus: (userId: number, isActive: boolean) =>
+    apiFetch<import('../types').AdminUserListItem>(`/admin/users/${userId}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ is_active: isActive }),
+    }),
+};
