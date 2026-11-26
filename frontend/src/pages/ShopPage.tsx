@@ -141,9 +141,10 @@ export const ShopPage: React.FC = () => {
                   <button
                     onClick={() => purchaseMutation.mutate(item.id)}
                     disabled={!canAfford || purchaseMutation.isPending}
+                    aria-label={canAfford ? `Purchase ${item.name} for ${item.price} Gold` : `Insufficient gold for ${item.name}`}
                     className={`w-full py-2.5 rounded-xl font-semibold text-xs tracking-wider transition-all flex items-center justify-center gap-2 ${
                       canAfford
-                        ? 'bg-amber-500 hover:bg-amber-400 text-black shadow-glow-gold cursor-pointer'
+                        ? 'bg-amber-500 hover:bg-amber-400 text-black shadow-glow-gold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500'
                         : 'bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed'
                     }`}
                   >

@@ -90,12 +90,14 @@ export const CharacterPage: React.FC = () => {
                     type="text"
                     value={nameInput}
                     onChange={(e) => setNameInput(e.target.value)}
-                    className="px-3 py-1 rounded-lg bg-slate-950 border border-amber-500 text-base font-bold text-slate-100 focus:outline-none"
+                    aria-label="Character name"
+                    className="px-3 py-1 rounded-lg bg-slate-950 border border-amber-500 text-base font-bold text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                   />
                   <button
                     onClick={handleSaveName}
                     disabled={updateNameMutation.isPending}
-                    className="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white"
+                    aria-label="Save character name"
+                    className="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                   >
                     <Check className="w-4 h-4" />
                   </button>
@@ -104,7 +106,8 @@ export const CharacterPage: React.FC = () => {
                       setNameInput(character?.name || '');
                       setIsEditingName(false);
                     }}
-                    className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white"
+                    aria-label="Cancel editing character name"
+                    className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-500"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -116,8 +119,9 @@ export const CharacterPage: React.FC = () => {
                   </h2>
                   <button
                     onClick={() => setIsEditingName(true)}
-                    className="p-1 rounded text-slate-500 hover:text-amber-400 transition-colors"
+                    className="p-1 rounded text-slate-500 hover:text-amber-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                     title="Change Character Name"
+                    aria-label="Change character name"
                   >
                     <Edit3 className="w-4 h-4" />
                   </button>

@@ -47,14 +47,32 @@ Life RPG bridges the psychological gap between immediate effort and delayed grat
 - **Python**: 3.10+ (tested on 3.14)
 - **Git**
 
-### 1. Repository Setup
+### 1. Repository & Environment Setup
 ```bash
 git clone <repository-url>
 cd Life-RPG
 cp .env.example .env
 ```
 
-### 2. Backend Setup
+#### Database Options:
+- **Production (PostgreSQL)**:
+  ```env
+  DATABASE_URL="postgresql+psycopg://postgres:postgres@localhost:5432/life_rpg"
+  ```
+- **Local Development / Fallback (SQLite)**:
+  Zero installation required! Set in `.env`:
+  ```env
+  DATABASE_URL="sqlite:///./life_rpg.db"
+  ```
+
+### 2. Database Migrations
+Apply all relational tables and default seed items via Alembic:
+```bash
+# From repository root or backend folder:
+alembic upgrade head
+```
+
+### 3. Backend Setup
 ```bash
 cd backend
 
@@ -74,7 +92,7 @@ uvicorn app.main:app --reload --port 8000
 - API Docs (Swagger): [http://localhost:8000/docs](http://localhost:8000/docs)
 - Health Check: [http://localhost:8000/api/health](http://localhost:8000/api/health)
 
-### 3. Frontend Setup
+### 4. Frontend Setup
 ```bash
 cd frontend
 
@@ -209,6 +227,31 @@ npm run build
 - [x] **Phase 12: Resilient Error Handling & Empty States** (Empty states & toast notifications)
 - [x] **Phase 13: Comprehensive Pytest & Security Isolation Testing** (16/16 tests passing)
 - [x] **Phase 14: Production Containerization & Deployment Readiness** (Clean Vite bundle, zero errors)
+
+---
+
+## 🚀 Vercel Monorepo Deployment
+
+This project is configured out of the box for one-click deployment on [Vercel](https://vercel.com):
+
+1. **Root Configuration**: `vercel.json` coordinates both the Python FastAPI serverless function (`api/index.py`) and the Vite React frontend SPA.
+2. **Build Settings in Vercel Project**:
+   - **Framework Preset**: Vite
+   - **Root Directory**: `./` (leave default)
+   - **Build Command**: `cd frontend && npm install && npm run build`
+   - **Output Directory**: `frontend/dist`
+3. **Environment Variables on Vercel**:
+   - `DATABASE_URL`: Your hosted PostgreSQL connection string (e.g. Neon, Supabase, AWS RDS).
+   - `SECRET_KEY`: Cryptographically random 64-character string.
+   - `ENVIRONMENT`: `production`
+
+---
+
+## 🎥 Walkthrough Video Demo Guide
+
+For project grading and demonstration:
+- Detailed 90–180s walkthrough script and recording checklist: [`docs/demo_walkthrough_guide.md`](docs/demo_walkthrough_guide.md)
+- Covers the full user journey: Registration $\to$ Live Dashboard $\to$ Quest Creation $\to$ Completion & Level Up $\to$ Streak Ignition $\to$ Bazaar Purchase $\to$ Inventory & Chronicle History $\to$ Logout/Login DB Persistence Verification.
 
 ---
 

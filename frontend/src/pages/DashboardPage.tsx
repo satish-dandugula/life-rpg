@@ -311,7 +311,8 @@ export const DashboardPage: React.FC = () => {
                   <button
                     onClick={() => completeMutation.mutate(quest.id)}
                     disabled={completeMutation.isPending}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-md hover:shadow-emerald-500/20 transition-all cursor-pointer disabled:opacity-50"
+                    aria-label={`Complete quest ${quest.title}`}
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-md hover:shadow-emerald-500/20 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-50"
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     Complete

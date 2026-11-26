@@ -1,22 +1,8 @@
-from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from datetime import datetime, timezone
 from app.core.config import settings
 from app.api.v1.router import api_router
-
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    # Ensure database schema is initialized if running on SQLite
-    try:
-        from app.core.database import engine, Base
-        import app.models  # ensure models registered
-        Base.metadata.create_all(bind=engine)
-    except Exception as e:
-        print(f"Startup DB init warning: {e}")
-    yield
-
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -25,7 +11,6 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
     openapi_url=f"{settings.API_V1_STR}/openapi.json",
-    lifespan=lifespan,
 )
 
 # Configure CORS with explicit origins and regex fallback for local development

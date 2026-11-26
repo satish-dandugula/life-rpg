@@ -148,8 +148,9 @@ export const QuestsPage: React.FC = () => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label="Search quests by title"
             placeholder="Search quests by title..."
-            className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs focus:outline-none focus:border-amber-500"
+            className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs focus:outline-none focus:border-amber-500 focus-visible:ring-2 focus-visible:ring-amber-500"
           />
         </div>
 
@@ -174,7 +175,8 @@ export const QuestsPage: React.FC = () => {
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-300 focus:outline-none focus:border-amber-500 w-full md:w-auto"
+          aria-label="Filter quests by category"
+          className="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-300 focus:outline-none focus:border-amber-500 focus-visible:ring-2 focus-visible:ring-amber-500 w-full md:w-auto"
         >
           <option value="all">All Categories</option>
           <option value="Coding">Coding</option>
@@ -248,7 +250,8 @@ export const QuestsPage: React.FC = () => {
                           setEditingQuest(quest);
                           setModalOpen(true);
                         }}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+                        aria-label={`Edit quest ${quest.title}`}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                         title="Edit Quest"
                       >
                         <Edit2 className="w-4 h-4" />
@@ -257,7 +260,8 @@ export const QuestsPage: React.FC = () => {
                       <button
                         onClick={() => completeMutation.mutate(quest.id)}
                         disabled={completeMutation.isPending}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-md transition-all cursor-pointer"
+                        aria-label={`Complete quest ${quest.title}`}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-md transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-50"
                       >
                         <CheckCircle2 className="w-4 h-4" />
                         Complete
@@ -267,7 +271,8 @@ export const QuestsPage: React.FC = () => {
 
                   <button
                     onClick={() => deleteMutation.mutate(quest.id)}
-                    className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-950/20"
+                    aria-label={`Delete quest ${quest.title}`}
+                    className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-950/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                     title="Delete Quest"
                   >
                     <Trash2 className="w-4 h-4" />

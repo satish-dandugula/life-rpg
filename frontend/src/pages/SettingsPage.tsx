@@ -76,22 +76,23 @@ export const SettingsPage: React.FC = () => {
 
         <form onSubmit={handleUpdateName} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label htmlFor="settings-character-name" className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
               Character Display Name
             </label>
             <input
+              id="settings-character-name"
               type="text"
               required
               value={heroName}
               onChange={(e) => setHeroName(e.target.value)}
-              className="w-full max-w-md px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 text-slate-100"
+              className="w-full max-w-md px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm focus:outline-none focus:border-amber-500 focus-visible:ring-2 focus-visible:ring-amber-500 text-slate-100"
             />
           </div>
 
           <button
             type="submit"
             disabled={saving}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-semibold text-xs transition-all shadow-glow-gold disabled:opacity-50 cursor-pointer"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-semibold text-xs transition-all shadow-glow-gold disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
           >
             <Save className="w-4 h-4" />
             {saving ? 'Saving...' : 'Save Character Name'}

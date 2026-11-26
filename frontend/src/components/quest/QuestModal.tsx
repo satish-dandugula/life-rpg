@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Quest } from '../../types';
 import { X, Sparkles, Coins, Brain, Dumbbell, HeartPulse, Zap } from 'lucide-react';
 
@@ -50,6 +50,18 @@ export const QuestModal: React.FC<QuestModalProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isOpen) {
+        onClose();
+      }
+    };
+    if (isOpen) {
+      window.addEventListener('keydown', handleKeyDown);
+      return () => window.removeEventListener('keydown', handleKeyDown);
+    }
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const currentDiff = DIFFICULTIES.find(d => d.name === difficulty) || DIFFICULTIES[1];
@@ -80,16 +92,25 @@ export const QuestModal: React.FC<QuestModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="quest-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+    >
       <div className="relative w-full max-w-lg rounded-2xl bg-[#0f1422] border border-slate-700/80 shadow-2xl p-6 text-slate-100 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between pb-4 border-b border-slate-800">
           <div>
-            <h3 className="font-rpg font-bold text-xl text-amber-400">
+            <h3 id="quest-modal-title" className="font-rpg font-bold text-xl text-amber-400">
               {questToEdit ? 'Modify Quest' : 'Forge New Quest'}
             </h3>
             <p className="text-xs text-slate-400">Turn a real-life ambition into an achievable RPG trial.</p>
           </div>
-          <button onClick={onClose} className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <button
+            onClick={onClose}
+            aria-label="Close quest modal"
+            className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -103,42 +124,45 @@ export const QuestModal: React.FC<QuestModalProps> = ({
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           {/* Title */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
+            <label htmlFor="quest-title-input" className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
               Quest Title *
             </label>
             <input
+              id="quest-title-input"
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Master TypeScript Generics, 5km Morning Run"
-              className="w-full px-3.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+              className="w-full px-3.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm focus:outline-none focus:border-amber-500 focus-visible:ring-2 focus-visible:ring-amber-500"
             />
           </div>
 
           {/* Description */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
+            <label htmlFor="quest-desc-input" className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
               Description / Notes (Optional)
             </label>
             <textarea
+              id="quest-desc-input"
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Specific victory criteria or guidelines..."
-              className="w-full px-3.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+              className="w-full px-3.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm focus:outline-none focus:border-amber-500 focus-visible:ring-2 focus-visible:ring-amber-500"
             />
           </div>
 
           {/* Category */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
+            <label htmlFor="quest-cat-select" className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">
               Category & Virtue Alignment
             </label>
             <select
+              id="quest-cat-select"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 text-slate-200"
+              className="w-full px-3.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm focus:outline-none focus:border-amber-500 focus-visible:ring-2 focus-visible:ring-amber-500 text-slate-200"
             >
               {CATEGORIES.map((cat) => (
                 <option key={cat.name} value={cat.name}>

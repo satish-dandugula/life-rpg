@@ -84,7 +84,8 @@ export const AppLayout: React.FC = () => {
           <button
             onClick={handleLogout}
             title="Log Out"
-            className="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-950/30 transition-colors"
+            aria-label="Log Out"
+            className="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-950/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
           >
             <LogOut className="w-4 h-4" />
           </button>
@@ -94,7 +95,7 @@ export const AppLayout: React.FC = () => {
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden bg-black/80 backdrop-blur-sm">
-          <div className="w-64 bg-[#0f141f] border-r border-slate-800 flex flex-col p-4">
+          <div className="w-64 bg-[#0f1422] border-r border-slate-800 flex flex-col p-4">
             <div className="flex items-center justify-between pb-4 border-b border-slate-800">
               <div className="flex items-center gap-2">
                 <Shield className="w-6 h-6 text-amber-400" />
@@ -102,7 +103,8 @@ export const AppLayout: React.FC = () => {
               </div>
               <button
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-1 text-slate-400 hover:text-white"
+                aria-label="Close navigation menu"
+                className="p-1 text-slate-400 hover:text-white rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -133,7 +135,8 @@ export const AppLayout: React.FC = () => {
 
             <button
               onClick={handleLogout}
-              className="mt-auto flex items-center gap-2 px-3 py-2 text-sm text-rose-400 hover:bg-rose-950/20 rounded-lg"
+              aria-label="Log Out"
+              className="mt-auto flex items-center gap-2 px-3 py-2 text-sm text-rose-400 hover:bg-rose-950/20 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
             >
               <LogOut className="w-4 h-4" />
               Logout
@@ -150,7 +153,8 @@ export const AppLayout: React.FC = () => {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="md:hidden p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800"
+              aria-label="Open navigation menu"
+              className="md:hidden p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
             >
               <Menu className="w-5 h-5" />
             </button>
