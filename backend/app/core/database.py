@@ -16,8 +16,25 @@ if db_url.startswith("sqlite:///./"):
     abs_db_path = os.path.join(base_dir, db_file).replace("\\", "/")
     db_url = f"sqlite:///{abs_db_path}"
 
-if os.environ.get("VERCEL") and db_url.startswith("sqlite") and ("/tmp" not in db_url):
-    db_url = "sqlite:////tmp/life_rpg.db"
+# Check for production environment
+is_production = (
+    os.environ.get("VERCEL") is not None
+    or settings.ENVIRONMENT.lower() in ("production", "prod")
+) and os.environ.get("TESTING") != "true" and settings.ENVIRONMENT.lower() != "testing"
+
+# In production, require persistent PostgreSQL and forbid ephemeral SQLite
+if is_production and db_url.startswith("sqlite"):
+    raise RuntimeError(
+        "Production environment requires a persistent PostgreSQL DATABASE_URL "
+        "(e.g., postgresql+psycopg://user:password@host:port/database). "
+        "Ephemeral SQLite storage is disabled in production to guarantee data persistence."
+    )
+
+# Normalize PostgreSQL driver URLs for psycopg 3
+if db_url.startswith("postgres://"):
+    db_url = db_url.replace("postgres://", "postgresql+psycopg://", 1)
+elif db_url.startswith("postgresql://") and "+psycopg" not in db_url and "+asyncpg" not in db_url:
+    db_url = db_url.replace("postgresql://", "postgresql+psycopg://", 1)
 
 if db_url.startswith("sqlite"):
     connect_args = {"check_same_thread": False}
