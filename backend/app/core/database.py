@@ -56,13 +56,31 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 Base = declarative_base()
 
-# If using SQLite fallback, auto-create tables if they don't exist yet
-if db_url.startswith("sqlite"):
+def init_db(engine_instance=None):
+    """
+    Ensure all application tables and starter catalog items are created.
+    Idempotent and safe: uses IF NOT EXISTS, preserving all existing user data.
+    Works across both SQLite and PostgreSQL (e.g. Neon in production).
+    """
+    target_engine = engine_instance or engine
     try:
         import app.models  # register models with Base
-        Base.metadata.create_all(bind=engine)
+        Base.metadata.create_all(bind=target_engine)
+
+        # Seed default bazaar items if table is empty
+        from app.services.economy_service import seed_default_items
+        session = SessionLocal()
+        try:
+            seed_default_items(session)
+        finally:
+            session.close()
     except Exception:
+        # Avoid crashing module import if remote DB is temporarily unreachable during build
         pass
+
+
+# Ensure tables and starter items are created safely
+init_db()
 
 
 def get_db():

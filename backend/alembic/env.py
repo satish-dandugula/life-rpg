@@ -20,8 +20,23 @@ if config.config_file_name is not None:
 # Set target metadata for 'autogenerate'
 target_metadata = Base.metadata
 
-# Override sqlalchemy.url with settings.DATABASE_URL
-config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
+# Resolve and normalize database URL for Alembic
+db_url = settings.DATABASE_URL
+
+if db_url.startswith("sqlite:///./"):
+    base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    db_file = db_url.replace("sqlite:///./", "")
+    abs_db_path = os.path.join(base_dir, db_file).replace("\\", "/")
+    db_url = f"sqlite:///{abs_db_path}"
+
+# Normalize PostgreSQL driver URLs for psycopg 3
+if db_url.startswith("postgres://"):
+    db_url = db_url.replace("postgres://", "postgresql+psycopg://", 1)
+elif db_url.startswith("postgresql://") and "+psycopg" not in db_url and "+asyncpg" not in db_url:
+    db_url = db_url.replace("postgresql://", "postgresql+psycopg://", 1)
+
+# Override sqlalchemy.url with normalized database URL
+config.set_main_option("sqlalchemy.url", db_url)
 
 
 def run_migrations_offline() -> None:
@@ -41,12 +56,17 @@ def run_migrations_offline() -> None:
 def run_migrations_online() -> None:
     """Run migrations in 'online' mode."""
     configuration = config.get_section(config.config_ini_section, {})
-    configuration["sqlalchemy.url"] = settings.DATABASE_URL
+    configuration["sqlalchemy.url"] = db_url
+
+    connect_args = {}
+    if db_url.startswith("sqlite"):
+        connect_args = {"check_same_thread": False}
 
     connectable = engine_from_config(
         configuration,
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
+        connect_args=connect_args,
     )
 
     with connectable.connect() as connection:
