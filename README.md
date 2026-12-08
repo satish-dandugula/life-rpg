@@ -52,18 +52,7 @@ Life RPG bridges the psychological gap between immediate effort and delayed grat
 git clone <repository-url>
 cd Life-RPG
 cp .env.example .env
-```
 
-#### Database Options:
-- **Production (PostgreSQL)**:
-  ```env
-  DATABASE_URL="postgresql+psycopg://postgres:postgres@localhost:5432/life_rpg"
-  ```
-- **Local Development / Fallback (SQLite)**:
-  Zero installation required! Set in `.env`:
-  ```env
-  DATABASE_URL="sqlite:///./life_rpg.db"
-  ```
 
 ### 2. Database Migrations
 Apply all relational tables and default seed items via Alembic:
@@ -89,8 +78,6 @@ pip install -r requirements.txt
 # Start the FastAPI development server
 uvicorn app.main:app --reload --port 8000
 ```
-- API Docs (Swagger): [http://localhost:8000/docs](http://localhost:8000/docs)
-- Health Check: [http://localhost:8000/api/health](http://localhost:8000/api/health)
 
 ### 4. Frontend Setup
 ```bash
@@ -102,9 +89,7 @@ npm install
 # Start Vite development server
 npm run dev
 ```
-- Web Application: [http://localhost:5173](http://localhost:5173)
 
----
 
 ## 📐 RPG Progression & Formulas
 
